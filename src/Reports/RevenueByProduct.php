@@ -14,7 +14,8 @@ use Illuminate\Support\Facades\DB;
  * Reads `payment_items` joined to `payments` of `statamic-payments`. Line
  * items rather than the payment's own `product` column, so an order bump is
  * credited to the thing that was bumped and not to the product it rode along
- * with. A payment counts when `status = paid`, in the period of its `paid_at`.
+ * with. Delivery charges are left out. The amount is unit price times quantity,
+ * less the line's discount. A payment counts when `status = paid`, in the period of its `paid_at`.
  *
  * The name is the one written on the line at the time of the sale — a product
  * renamed since keeps its old name on old rows, and the newest name wins here.
@@ -79,7 +80,9 @@ class RevenueByProduct extends TableReport
     {
         $rows = DB::table('payment_items')
             ->join('payments', 'payments.id', '=', 'payment_items.payment_id')
-            ->where('payments.status', 'paid');
+            ->where('payments.status', 'paid')
+            // Postage is not a product.
+            ->where('payment_items.kind', '!=', 'shipping');
 
         return $this->window($rows, $query, 'payments.paid_at')
             ->selectRaw(
@@ -87,7 +90,7 @@ class RevenueByProduct extends TableReport
                 .'max(payment_items.name) as name, '
                 .'sum(payment_items.quantity) as quantity, '
                 .'count(distinct payments.id) as orders, '
-                .'sum(payment_items.amount_cent) as revenue_cent'
+                .'sum(payment_items.amount_cent * payment_items.quantity - payment_items.discount_cent) as revenue_cent'
             )
             ->groupBy('payment_items.product', 'payments.currency')
             ->orderByDesc('revenue_cent')

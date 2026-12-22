@@ -137,7 +137,7 @@ class UpsellPerformance extends TableReport
             ->whereNotNull('payments.paid_at')
             ->when($query->period->from, fn ($q) => $q->where('payments.paid_at', '>=', $query->period->from))
             ->when($query->period->toExclusive(), fn ($q) => $q->where('payments.paid_at', '<', $query->period->toExclusive()))
-            ->selectRaw('payment_items.product as product, payment_items.kind as kind, payments.currency as currency, sum(payment_items.amount_cent) as cent')
+            ->selectRaw('payment_items.product as product, payment_items.kind as kind, payments.currency as currency, sum(payment_items.amount_cent * payment_items.quantity - payment_items.discount_cent) as cent')
             ->groupBy('payment_items.product', 'payment_items.kind', 'payments.currency')
             ->orderByDesc('cent')
             ->get();
