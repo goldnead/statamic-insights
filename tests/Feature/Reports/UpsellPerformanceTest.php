@@ -70,4 +70,19 @@ class UpsellPerformanceTest extends ReportsTestCase
         $this->assertSame(10, $rows[0]['shown']);
         $this->assertNull($rows[0]['revenue_cent']);
     }
+
+    #[Test]
+    public function revenue_counts_quantity_and_discount(): void
+    {
+        $this->createOffersTable();
+        $this->createPaymentsTables();
+
+        $this->offer(['handle' => 'cd-bump', 'name' => 'CD dazu', 'product' => 'cd', 'slot' => 'bump']);
+        $id = $this->payment(['amount_cent' => 2700]);
+        $this->item($id, ['product' => 'cd', 'amount_cent' => 1000, 'quantity' => 3, 'discount_cent' => 300, 'kind' => 'bump']);
+
+        $rows = (new UpsellPerformance)->rows($this->frage('30d'));
+
+        $this->assertSame(2700, $this->row($rows, 'handle', 'cd-bump')['revenue_cent']);
+    }
 }

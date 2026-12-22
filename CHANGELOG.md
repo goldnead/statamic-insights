@@ -2,6 +2,17 @@
 
 All notable changes to this addon are documented here.
 
+## 1.7.2 — 2026-12-22
+
+### Fixed
+
+- "Revenue by product" no longer lists delivery charges as a product.
+- "Revenue by product" and "Upsells" count the quantity and the discount of a line. Three shirts at 20 € counted as 20 €, and a voucher was not deducted.
+
+### Upgrading
+
+- The Control Panel bundle is rebuilt against Statamic 6.45.0. No migration, no new config key. Figures for orders with a quantity above one or a voucher change, also for past periods.
+
 ## 1.7.1 — 2026-11-25
 
 ### Fixed

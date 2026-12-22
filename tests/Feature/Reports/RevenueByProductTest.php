@@ -62,4 +62,21 @@ class RevenueByProductTest extends ReportsTestCase
         $this->assertCount(2, $rows);
         $this->assertEqualsCanonicalizing(['EUR', 'CHF'], array_column($rows, 'currency'));
     }
+
+    #[Test]
+    public function it_leaves_out_delivery_and_counts_quantity_and_discount(): void
+    {
+        $this->createPaymentsTables();
+
+        // 3 shirts at 20 €, 6 € voucher, 4.90 € delivery.
+        $id = $this->payment(['amount_cent' => 5890, 'product' => 'shirt']);
+        $this->item($id, ['product' => 'shirt', 'amount_cent' => 2000, 'quantity' => 3, 'discount_cent' => 600]);
+        $this->item($id, ['product' => 'shipping:dhl', 'name' => 'DHL', 'amount_cent' => 490, 'kind' => 'shipping']);
+
+        $rows = (new RevenueByProduct)->rows($this->frage('30d'));
+
+        $this->assertSame(['shirt'], array_column($rows, 'product'));
+        $this->assertSame(5400, $rows[0]['revenue_cent']);
+        $this->assertSame(3, $rows[0]['quantity']);
+    }
 }
