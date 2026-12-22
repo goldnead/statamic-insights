@@ -11,7 +11,7 @@ All notable changes to this addon are documented here.
 
 ### Upgrading
 
-- No migration, no new config key. Figures for orders with a quantity above one or a voucher change, also for past periods.
+- The Control Panel bundle is rebuilt against Statamic 6.45.0. No migration, no new config key. Figures for orders with a quantity above one or a voucher change, also for past periods.
 
 ## 1.7.1 — 2026-11-25
 
