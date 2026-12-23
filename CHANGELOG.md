@@ -2,6 +2,13 @@
 
 All notable changes to this addon are documented here.
 
+## Unreleased
+
+### Fixed
+
+- Subscriptions: "paused" counts the people who are still paused at the end of the window, each once. Before, it counted every pause, including those of people who are paying again or have cancelled since.
+- Changes and shares are written as percentages in the reader's language on every page ("+692,3 %").
+
 ## 1.7.2 — 2026-12-22
 
 ### Fixed

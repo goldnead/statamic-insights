@@ -175,6 +175,7 @@ final class SubscriptionFigures
         $weg = 0;
         $pausiert = [];
         $nachher = [];
+        $gehalten = [];
         $kundenQuoten = [];
         $umsatzQuoten = [];
 
@@ -229,7 +230,8 @@ final class SubscriptionFigures
             'customers_churned' => $weg,
             'customers_paused' => count(array_filter(
                 array_keys($pausiert),
-                fn ($kunde) => ($nachher[$kunde] ?? 0.0) == 0.0,
+                // Held at the end of the window: whoever came back and cancelled is gone, not paused.
+                fn ($kunde) => ($nachher[$kunde] ?? 0.0) == 0.0 && isset($gehalten[$kunde]),
             )),
             'customer_rate' => $this->monthlyRate($kundenQuoten),
             'revenue_rate' => $this->monthlyRate($umsatzQuoten),

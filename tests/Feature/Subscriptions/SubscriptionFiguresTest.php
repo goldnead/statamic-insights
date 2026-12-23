@@ -368,6 +368,15 @@ class SubscriptionFiguresTest extends ReportsTestCase
             ]]),
         ]);
 
+        // Back on 20 June, cancelled five days later: gone, not paused.
+        $this->subscription([
+            'email' => 'gekuendigt@x.de', 'amount_cent' => 1000, 'starts_at' => '2026-03-01 09:00:00',
+            'status' => 'cancelled', 'cancelled_at' => '2026-06-25 09:00:00',
+            'meta' => json_encode(['pauses' => [
+                ['paused_at' => '2026-05-10T09:00:00+00:00', 'resumed_at' => '2026-06-20T09:00:00+00:00', 'mode' => 'recreate', 'by' => 'portal'],
+            ]]),
+        ]);
+
         $churn = $this->figures()->churn(Carbon::parse('2026-05-01 00:00:00'), Carbon::parse('2026-09-01 00:00:00'), 'EUR');
 
         $this->assertSame(1, $churn['customers_paused']);
