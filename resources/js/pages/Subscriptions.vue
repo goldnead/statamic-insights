@@ -5,7 +5,7 @@ import {
     Header, Panel, Card, Heading, Subheading, Text, Select, Button,
     EmptyStateMenu, EmptyStateItem, CommandPaletteItem, Icon,
 } from '@statamic/cms/ui';
-import { formatValue, bucketDate } from '../support/format.js';
+import { formatValue, formatDelta, bucketDate } from '../support/format.js';
 import Sparkline from '../components/Sparkline.vue';
 
 /**
@@ -66,11 +66,6 @@ const movementRows = computed(() => {
         { key: 'mrr_end', label: __('At the end'), value: m.mrr_end, strong: true },
     ].filter(Boolean);
 });
-
-// "+692,3 %" in the reader's language, not "+692.3%".
-function deltaText(delta) {
-    return `${delta > 0 ? '+' : delta < 0 ? '−' : ''}${formatValue(Math.abs(delta), 'percent')}`;
-}
 
 function signed(cent) {
     if (!cent) return money(0);
@@ -151,7 +146,7 @@ function signed(cent) {
                             v-if="tile.delta !== null && tile.delta !== undefined"
                             size="sm"
                             :variant="tile.delta < 0 ? 'danger' : 'subtle'"
-                        >{{ deltaText(tile.delta) }}</Text>
+                        >{{ formatDelta(tile.delta) }}</Text>
                     </div>
                     <Text v-for="(detail, index) in tile.details" :key="index" size="xs" variant="subtle" class="block">
                         {{ detail }}

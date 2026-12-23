@@ -5,7 +5,7 @@ import {
     Header, Panel, Card, Heading, Subheading, Text, Badge, Listing,
     EmptyStateMenu, EmptyStateItem,
 } from '@statamic/cms/ui';
-import { formatValue, bucketDate } from '../support/format.js';
+import { formatValue, formatDelta, bucketDate } from '../support/format.js';
 import Sparkline from '../components/Sparkline.vue';
 
 /**
@@ -33,11 +33,6 @@ const figureLabels = computed(() => ({
     ctr: __('CTR'),
     position: __('Average position'),
 }));
-
-// "+692,3 %" in the reader's language, not "+692.3%".
-function deltaText(delta) {
-    return `${delta > 0 ? '+' : delta < 0 ? '-' : ''}${formatValue(Math.abs(delta), 'percent')}`;
-}
 
 // Green only where the change is an improvement, red only where it is a
 // deterioration. A rising position number is a worse ranking, and it is the
@@ -156,7 +151,7 @@ const tables = computed(() => [
                                 v-if="tile.delta !== null && tile.delta !== undefined"
                                 size="sm"
                                 :variant="deltaVariant(tile)"
-                            >{{ deltaText(tile.delta) }}</Text>
+                            >{{ formatDelta(tile.delta) }}</Text>
                         </div>
                         <Text v-if="tile.delta !== null && tile.delta !== undefined" size="xs" variant="subtle" class="block">
                             {{ __('Before: :value', { value: show(tile.previous, tile.unit) }) }}

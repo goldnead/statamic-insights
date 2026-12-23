@@ -2,7 +2,7 @@
 import { computed } from 'vue';
 import { Head, Link, router } from '@statamic/cms/inertia';
 import { Header, Panel, Card, Heading, Subheading, Text, Select, Button } from '@statamic/cms/ui';
-import { formatValue, bucketDate } from '../support/format.js';
+import { formatValue, formatDelta, formatShare, bucketDate } from '../support/format.js';
 import Sparkline from '../components/Sparkline.vue';
 
 const props = defineProps([
@@ -38,11 +38,7 @@ const hasValues = computed(() => props.series.some((b) => Number(b.value) !== 0)
 const breakdownTotal = computed(() => Math.max(1, props.breakdown.reduce((sum, r) => sum + (r.value || 0), 0)));
 
 function share(value) {
-    const pct = ((value || 0) / breakdownTotal.value) * 100;
-
-    if (value > 0 && pct < 0.5) return '<1%';
-
-    return `${Math.round(pct)}%`;
+    return formatShare(value, breakdownTotal.value);
 }
 
 const dimensionOptions = computed(() =>
@@ -83,7 +79,7 @@ const dimensionOptions = computed(() =>
                     <Heading
                         v-if="metric.delta !== null"
                         size="2xl"
-                        :text="`${metric.delta > 0 ? '+' : ''}${metric.delta} %`"
+                        :text="formatDelta(metric.delta)"
                     />
                     <!--
                         No percentage where one would be a claim: no period

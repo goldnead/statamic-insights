@@ -165,14 +165,16 @@ final class SubscriptionFigures
      * grew tenfold and five people left. Null over nobody.
      *
      * `customers_churned` is the total over the window; `customers_paused`
-     * the people who stopped paying into a pause or a failed card instead.
+     * the people who stopped paying into a pause or a failed card instead and
+     * are not paying again at its end. Each counts once, however many pauses.
      *
      * @return array{customers_start: int, customers_churned: int, customers_paused: int, customer_rate: ?float, revenue_rate: ?float}
      */
     public function churn(Carbon $from, Carbon $until, string $currency): array
     {
         $weg = 0;
-        $pausiert = 0;
+        $pausiert = [];
+        $nachher = [];
         $kundenQuoten = [];
         $umsatzQuoten = [];
 
@@ -190,8 +192,15 @@ final class SubscriptionFigures
             $hier = 0;
 
             foreach (array_keys($vorher) as $kunde) {
+                // Paying at the start of this piece: an earlier pause is over.
+                unset($pausiert[$kunde]);
+
                 if (($nachher[$kunde] ?? 0.0) == 0.0) {
-                    isset($gehalten[$kunde]) ? $pausiert++ : $hier++;
+                    if (isset($gehalten[$kunde])) {
+                        $pausiert[$kunde] = true;
+                    } else {
+                        $hier++;
+                    }
                 }
             }
 
@@ -218,7 +227,10 @@ final class SubscriptionFigures
         return [
             'customers_start' => count(array_filter($this->customerMrr($from, $currency), fn ($v) => $v > 0)),
             'customers_churned' => $weg,
-            'customers_paused' => $pausiert,
+            'customers_paused' => count(array_filter(
+                array_keys($pausiert),
+                fn ($kunde) => ($nachher[$kunde] ?? 0.0) == 0.0,
+            )),
             'customer_rate' => $this->monthlyRate($kundenQuoten),
             'revenue_rate' => $this->monthlyRate($umsatzQuoten),
         ];

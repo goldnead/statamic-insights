@@ -5,7 +5,7 @@ import {
     Header, Panel, Card, Heading, Subheading, Text, Select, Badge, Button,
     EmptyStateMenu, EmptyStateItem, CommandPaletteItem, Icon,
 } from '@statamic/cms/ui';
-import { formatValue, bucketDate } from '../support/format.js';
+import { formatValue, formatDelta, formatShare, bucketDate } from '../support/format.js';
 import Sparkline from '../components/Sparkline.vue';
 
 /**
@@ -70,13 +70,7 @@ function money(cent) {
 }
 
 function share(cent) {
-    const pct = ((cent || 0) / wholeCent.value) * 100;
-
-    // Below half a percent, "0%" is more wrong than "<1%": it says a row earned
-    // nothing when it earned something.
-    if (cent > 0 && pct < 0.5) return '<1%';
-
-    return `${Math.round(pct)}%`;
+    return formatShare(cent, wholeCent.value);
 }
 </script>
 
@@ -160,7 +154,7 @@ function share(cent) {
                             v-if="tile.delta !== null"
                             size="sm"
                             :variant="tile.delta < 0 ? 'danger' : 'subtle'"
-                        >{{ tile.delta > 0 ? '+' : '' }}{{ tile.delta }}%</Text>
+                        >{{ formatDelta(tile.delta) }}</Text>
                     </div>
                     <Text v-if="tile.hint" size="xs" variant="subtle">
                         {{ __(':count buyers', { count: tile.hint.value }) }}

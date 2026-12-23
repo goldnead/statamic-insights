@@ -40,6 +40,23 @@ export function formatValue(value, unit, meta = {}) {
     }
 }
 
+/** A change against the period before: "+692,3 %" in the reader's language, not "+692.3%". */
+export function formatDelta(delta) {
+    return `${delta > 0 ? '+' : delta < 0 ? '−' : ''}${formatValue(Math.abs(delta), 'percent')}`;
+}
+
+/**
+ * A row's share of the whole, in whole percent. Below half a percent, "0 %" is
+ * more wrong than "<1 %": it says a row earned nothing when it earned something.
+ */
+export function formatShare(part, whole) {
+    const pct = ((part || 0) / whole) * 100;
+
+    return part > 0 && pct < 0.5
+        ? `<${formatValue(1, 'percent')}`
+        : formatValue(Math.round(pct), 'percent');
+}
+
 /** Seconds as something a person reads, not as a number of seconds. */
 function formatDuration(seconds) {
     if (seconds < 60) return `${Math.round(seconds)} s`;

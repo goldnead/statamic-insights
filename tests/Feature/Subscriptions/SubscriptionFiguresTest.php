@@ -354,6 +354,26 @@ class SubscriptionFiguresTest extends ReportsTestCase
         $this->assertSame(1, $churn['customers_paused']);
     }
 
+    /** The tile says "plus 1 paused" beside today's figures: people, not the pauses they took. */
+    #[Test]
+    public function whoever_is_paying_again_at_the_end_of_the_window_is_not_counted_as_paused(): void
+    {
+        $this->pausedAndBack();
+        // Two pauses, the second one still open.
+        $this->subscription([
+            'email' => 'zweimal@x.de', 'amount_cent' => 1000, 'starts_at' => '2026-03-01 09:00:00',
+            'status' => 'paused', 'paused_at' => '2026-08-10 09:00:00',
+            'meta' => json_encode(['pauses' => [
+                ['paused_at' => '2026-05-10T09:00:00+00:00', 'resumed_at' => '2026-06-20T09:00:00+00:00', 'mode' => 'recreate', 'by' => 'portal'],
+            ]]),
+        ]);
+
+        $churn = $this->figures()->churn(Carbon::parse('2026-05-01 00:00:00'), Carbon::parse('2026-09-01 00:00:00'), 'EUR');
+
+        $this->assertSame(1, $churn['customers_paused']);
+        $this->assertSame(0, $churn['customers_churned']);
+    }
+
     #[Test]
     public function a_cohort_counts_a_subscription_in_a_past_pause_as_still_there(): void
     {
