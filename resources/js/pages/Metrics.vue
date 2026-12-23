@@ -5,7 +5,7 @@ import {
     Header, Text, Select, Listing,
     EmptyStateMenu, EmptyStateItem,
 } from '@statamic/cms/ui';
-import { formatValue } from '../support/format.js';
+import { formatValue, formatDelta } from '../support/format.js';
 import Sparkline from '../components/Sparkline.vue';
 
 const props = defineProps([
@@ -139,7 +139,7 @@ const columns = computed(() => [
                     size="sm"
                     :variant="row.delta < 0 ? 'danger' : 'subtle'"
                     class="tabular-nums"
-                >{{ row.delta > 0 ? '+' : '' }}{{ row.delta }} %</Text>
+                >{{ formatDelta(row.delta) }}</Text>
                 <Text v-else size="sm" variant="subtle">—</Text>
             </template>
 
